@@ -57,6 +57,22 @@ void Error_Handler(void);
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/
+#define DEBUG_TX_Pin GPIO_PIN_2
+#define DEBUG_TX_GPIO_Port GPIOA
+#define DEBUG_RX_Pin GPIO_PIN_3
+#define DEBUG_RX_GPIO_Port GPIOA
+#define LED_Pin GPIO_PIN_8
+#define LED_GPIO_Port GPIOE
+#define IMU_SCL_Pin GPIO_PIN_10
+#define IMU_SCL_GPIO_Port GPIOB
+#define IMU_SDA_Pin GPIO_PIN_11
+#define IMU_SDA_GPIO_Port GPIOB
+#define ROS_TX_Pin GPIO_PIN_8
+#define ROS_TX_GPIO_Port GPIOD
+#define ROS_RX_Pin GPIO_PIN_9
+#define ROS_RX_GPIO_Port GPIOD
+#define KEY_Pin GPIO_PIN_0
+#define KEY_GPIO_Port GPIOE
 
 /* USER CODE BEGIN Private defines */
 
