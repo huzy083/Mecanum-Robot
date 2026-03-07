@@ -1,0 +1,6 @@
+--c99 -c --cpu Cortex-M3 -D__MICROLIB -g -O0 --apcs=interwork -I .\Source\FWLib\inc -I .\Source\Startup -I .\Source\APP -I .\Source\APP
+-I.\RTE\_nchd12
+-ID:\Programs\Keil_v5\ARM\Packs\ARM\CMSIS\5.9.0\CMSIS\Core\Include
+-ID:\Programs\Keil_v5\ARM\Packs\Keil\STM32F1xx_DFP\2.4.1\Device\Include
+-D__UVISION_VERSION="542" -DSTM32F10X_MD -D_RTE_ -DSTM32F10X_XL -DUSE_STDPERIPH_DRIVER
+-o .\obj\stm32f10x_pwr.o --omf_browse .\obj\stm32f10x_pwr.crf --depend .\obj\stm32f10x_pwr.d "Source\FWLib\src\stm32f10x_pwr.c"

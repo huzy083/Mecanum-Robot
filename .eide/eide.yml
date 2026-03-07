@@ -5,6 +5,7 @@ deviceName: null
 packDir: null
 srcDirs:
   - mx_src
+  - my_src
 virtualFolder:
   name: <virtual_root>
   files: []

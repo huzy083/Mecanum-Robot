@@ -71,6 +71,20 @@ void Error_Handler(void);
 #define ROS_TX_GPIO_Port GPIOD
 #define ROS_RX_Pin GPIO_PIN_9
 #define ROS_RX_GPIO_Port GPIOD
+#define OLED_DC_Pin GPIO_PIN_11
+#define OLED_DC_GPIO_Port GPIOD
+#define OLED_RST_Pin GPIO_PIN_12
+#define OLED_RST_GPIO_Port GPIOD
+#define OLED_SDA_Pin GPIO_PIN_13
+#define OLED_SDA_GPIO_Port GPIOD
+#define OLED_SCL_Pin GPIO_PIN_14
+#define OLED_SCL_GPIO_Port GPIOD
+#define GRAY_SDA_Pin GPIO_PIN_9
+#define GRAY_SDA_GPIO_Port GPIOC
+#define GRAY_SCL_Pin GPIO_PIN_8
+#define GRAY_SCL_GPIO_Port GPIOA
+#define MOTOR_EN_SW_Pin GPIO_PIN_3
+#define MOTOR_EN_SW_GPIO_Port GPIOD
 #define KEY_Pin GPIO_PIN_0
 #define KEY_GPIO_Port GPIOE
 
