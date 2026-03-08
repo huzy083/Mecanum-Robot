@@ -104,6 +104,7 @@ static void OledUiTask(uint8_t motor_en_sw)
 static void StartUiTask(void *argument)
 {
   (void)argument;
+  uint32_t imu_retry_tick = 0U;
 
   OLED_Init();
   OLED_ShowString(0, 0, (const uint8_t *)"L150Pro OLED READY");
@@ -119,7 +120,12 @@ static void StartUiTask(void *argument)
   uint8_t ui_div = 0U;
   for (;;) {
     osDelay(10U);
-    (void)IMU_Update();
+    if (IMU_IsReady() != 0U) {
+      (void)IMU_Update();
+    } else if ((HAL_GetTick() - imu_retry_tick) >= 1000U) {
+      imu_retry_tick = HAL_GetTick();
+      (void)IMU_Init(&hi2c2);
+    }
     (void)GraySensor_Update();
     ui_div++;
     if (ui_div >= 10U) {
@@ -134,7 +140,7 @@ void AppTask_Init(void)
 {
   static const osThreadAttr_t uiTask_attr = {
     .name = "uiTask",
-    .stack_size = 256 * 4,
+    .stack_size = 384 * 4,
     .priority = (osPriority_t)osPriorityBelowNormal,
   };
   (void)osThreadNew(StartUiTask, NULL, &uiTask_attr);

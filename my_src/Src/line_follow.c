@@ -11,6 +11,9 @@
 #define LF_ERR_LPF_ALPHA        0.35f
 #define LF_ERR_POLARITY         (-1.0f)
 #define LF_TURN_ENTER_ERR_TH    4.0f
+#define LF_TURN_EXIT_CENTER_CNT 2U
+#define LF_TURN_BIAS_MMPS       65
+#define LF_LOST_BIAS_MMPS       70
 
 typedef enum {
   LF_TRACK = 0,
@@ -104,15 +107,22 @@ void LineFollow_Update(uint16_t gray_raw, LineFollowOutput_t *out)
 
   if (cnt == 0U) {
     s_state = LF_LOST;
-  } else if ((center_lock == 0U) && ((err_pol > LF_TURN_ENTER_ERR_TH) || (err_pol < -LF_TURN_ENTER_ERR_TH))) {
-    s_state = (s_err_f > 0.0f) ? LF_TURN_LEFT : LF_TURN_RIGHT;
     s_reacquire_cnt = 0U;
+  } else if (s_state == LF_TRACK) {
+    if ((center_lock == 0U) && ((err_pol > LF_TURN_ENTER_ERR_TH) || (err_pol < -LF_TURN_ENTER_ERR_TH))) {
+      s_state = (err_pol > 0.0f) ? LF_TURN_LEFT : LF_TURN_RIGHT;
+      s_reacquire_cnt = 0U;
+    }
   } else if (s_state == LF_LOST) {
-    s_state = LF_TRACK;
+    if ((center_lock == 0U) && ((err_pol > LF_TURN_ENTER_ERR_TH) || (err_pol < -LF_TURN_ENTER_ERR_TH))) {
+      s_state = (err_pol > 0.0f) ? LF_TURN_LEFT : LF_TURN_RIGHT;
+    } else {
+      s_state = LF_TRACK;
+    }
     s_reacquire_cnt = 0U;
-  } else if (s_state != LF_TRACK) {
+  } else {
     if (center_lock != 0U) {
-      if (++s_reacquire_cnt >= 2U) {
+      if (++s_reacquire_cnt >= LF_TURN_EXIT_CENTER_CNT) {
         s_state = LF_TRACK;
         s_reacquire_cnt = 0U;
         /* Re-enter track mode with current line error to avoid a stale turn-state kick. */
@@ -125,7 +135,7 @@ void LineFollow_Update(uint16_t gray_raw, LineFollowOutput_t *out)
   }
 
   if (s_state == LF_LOST) {
-    int16_t bias = (s_last_dir >= 0) ? 70 : -70;
+    int16_t bias = (s_last_dir >= 0) ? LF_LOST_BIAS_MMPS : -LF_LOST_BIAS_MMPS;
     out->left_mmps = clamp_i16((int16_t)(LF_TURN_SPEED_MMPS + bias), LF_MIN_SPEED_MMPS, LF_MAX_SPEED_MMPS);
     out->right_mmps = clamp_i16((int16_t)(LF_TURN_SPEED_MMPS - bias), LF_MIN_SPEED_MMPS, LF_MAX_SPEED_MMPS);
     out->valid = 1U;
@@ -133,15 +143,15 @@ void LineFollow_Update(uint16_t gray_raw, LineFollowOutput_t *out)
   }
 
   if (s_state == LF_TURN_LEFT) {
-    out->left_mmps = clamp_i16((int16_t)(LF_TURN_SPEED_MMPS + 65), LF_MIN_SPEED_MMPS, LF_MAX_SPEED_MMPS);
-    out->right_mmps = clamp_i16((int16_t)(LF_TURN_SPEED_MMPS - 65), LF_MIN_SPEED_MMPS, LF_MAX_SPEED_MMPS);
+    out->left_mmps = clamp_i16((int16_t)(LF_TURN_SPEED_MMPS + LF_TURN_BIAS_MMPS), LF_MIN_SPEED_MMPS, LF_MAX_SPEED_MMPS);
+    out->right_mmps = clamp_i16((int16_t)(LF_TURN_SPEED_MMPS - LF_TURN_BIAS_MMPS), LF_MIN_SPEED_MMPS, LF_MAX_SPEED_MMPS);
     s_last_dir = -1;
     out->valid = 1U;
     return;
   }
   if (s_state == LF_TURN_RIGHT) {
-    out->left_mmps = clamp_i16((int16_t)(LF_TURN_SPEED_MMPS - 65), LF_MIN_SPEED_MMPS, LF_MAX_SPEED_MMPS);
-    out->right_mmps = clamp_i16((int16_t)(LF_TURN_SPEED_MMPS + 65), LF_MIN_SPEED_MMPS, LF_MAX_SPEED_MMPS);
+    out->left_mmps = clamp_i16((int16_t)(LF_TURN_SPEED_MMPS - LF_TURN_BIAS_MMPS), LF_MIN_SPEED_MMPS, LF_MAX_SPEED_MMPS);
+    out->right_mmps = clamp_i16((int16_t)(LF_TURN_SPEED_MMPS + LF_TURN_BIAS_MMPS), LF_MIN_SPEED_MMPS, LF_MAX_SPEED_MMPS);
     s_last_dir = 1;
     out->valid = 1U;
     return;

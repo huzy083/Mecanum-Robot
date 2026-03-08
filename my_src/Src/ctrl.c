@@ -28,6 +28,10 @@
 #define CTRL_OUT_LIMIT       10800.0f
 #define CTRL_TARGET_SLEW_MPS_PER_TICK 0.006f
 #define CTRL_SPEED_LPF_ALPHA          0.35f
+#define CTRL_DEFAULT_KP            13672.0f
+#define CTRL_DEFAULT_KI             7000.0f
+#define CTRL_DEFAULT_YAW_KH            5.0f
+#define CTRL_PRECHARGE_PWM_PER_MPS 97500.0f
 #define CTRL_START_BOOST_PWM  3000.0f
 #define CTRL_START_SPD_THR_MPS   0.02f
 #define CTRL_START_TGT_THR_MPS   0.006f
@@ -44,9 +48,9 @@
 extern int16_t g_motor_pwm[4];
 extern volatile EncoderSpeed_t g_encoder_speed;
 
-static float s_kp = 13672.0f;
-static float s_ki = 7000.0f;
-static float s_yaw_kh = 5.0f;  /* mm/s per deg */
+static float s_kp = CTRL_DEFAULT_KP;
+static float s_ki = CTRL_DEFAULT_KI;
+static float s_yaw_kh = CTRL_DEFAULT_YAW_KH;  /* mm/s per deg */
 static uint8_t s_yaw_hold_en = 0U;
 static uint8_t s_stationary_hold_en = 0U;
 
@@ -185,12 +189,11 @@ void Ctrl_SetMotionMode(uint8_t mode)
 
   if (was_stopped != 0U && mode != 0U) {
     /* Precharge PI output on start to avoid integral wind-up during target slew ramp. */
-    const float pwm_per_mps = 97500.0f;
     float tgt_l_mps = (float)s_target_left * CTRL_MPS_PER_COUNT;
     float tgt_r_mps = (float)s_target_right * CTRL_MPS_PER_COUNT;
 
-    s_pi_l_out = tgt_l_mps * pwm_per_mps;
-    s_pi_r_out = tgt_r_mps * pwm_per_mps;
+    s_pi_l_out = tgt_l_mps * CTRL_PRECHARGE_PWM_PER_MPS;
+    s_pi_r_out = tgt_r_mps * CTRL_PRECHARGE_PWM_PER_MPS;
 
     if (s_pi_l_out > CTRL_OUT_LIMIT) s_pi_l_out = CTRL_OUT_LIMIT;
     if (s_pi_l_out < -CTRL_OUT_LIMIT) s_pi_l_out = -CTRL_OUT_LIMIT;
@@ -372,7 +375,7 @@ void Ctrl_Update(void)
 
   ApplyDiffMotor((int16_t)s_pi_l_out, (int16_t)s_pi_r_out);
 
-  /* ä¸²å£æ³¢å½¢è¾åºï¼?0Hz = æ¯?ä¸?00Hz tickè¾åºä¸æ¬¡ï¼ */
+  /* Waveform log output: 50Hz = 1 frame for every 4 control ticks. */
   if (s_log_mode != 0U && s_log_uart != NULL) {
     static uint8_t s_log_div = 0U;
     s_log_div++;

@@ -44,6 +44,7 @@
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
 #define UART_RX_FIFO_SIZE 64
+/* 0 = ship mode: button + OLED only, keep UART debug code compiled out. */
 #define APP_UART_CONSOLE_EN 0U
 
 /* USER CODE END PD */
